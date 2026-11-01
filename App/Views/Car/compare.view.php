@@ -1,4 +1,5 @@
 <?php
+
 /*Pomáhalo AI*/
 
 /** @var \Framework\Support\LinkGenerator $link */
@@ -48,16 +49,20 @@ $format = function (mixed $value, string $unit): string {
                 <th scope="col">
                     <article class="car">
                         <div class="car__photo">
-                            <img src="<?= $link->asset('images/auto.jpg') ?>" alt="<?= e($car['name']) ?>" width="320" height="200">
-                            <button type="button" class="btn btn--icon car__remove" title="Odobrať z porovnania">✕</button>
+                            <img src="<?= $link->asset('images/auto.jpg') ?>" alt="<?= e($car['name']) ?>"
+                                 width="320" height="200">
+                            <button type="button" class="btn btn--icon car__remove"
+                                    title="Odobrať z porovnania">✕</button>
                         </div>
                         <h2 class="car__title"><a href="#"><?= e($car['name']) ?></a></h2>
                         <div class="car__meta">
                             <span class="car__price"><?= e($format($car['price'], '€')) ?></span>
                             <?php if ($car['favorite']) { ?>
-                                <button type="button" class="btn btn--icon car__fav" aria-pressed="true" title="Odobrať z obľúbených">♥</button>
+                                <button type="button" class="btn btn--icon car__fav" aria-pressed="true"
+                                        title="Odobrať z obľúbených">♥</button>
                             <?php } else { ?>
-                                <button type="button" class="btn btn--icon car__fav" aria-pressed="false" title="Pridať medzi obľúbené">♡</button>
+                                <button type="button" class="btn btn--icon car__fav" aria-pressed="false"
+                                        title="Pridať medzi obľúbené">♡</button>
                             <?php } ?>
                         </div>
                     </article>
@@ -71,7 +76,9 @@ $format = function (mixed $value, string $unit): string {
                 <th scope="row"><?= e($label) ?></th>
                 <?php foreach ($cars as $car) { ?>
                     <?php $isBest = isset($best[$key]) && $car[$key] === $best[$key]; ?>
-                    <td data-car="<?= e($car['short']) ?>"<?= $isBest ? ' class="best"' : '' ?>><?= e($format($car[$key], $unit)) ?></td>
+                    <td data-car="<?= e($car['short']) ?>"<?= $isBest ? ' class="best"' : '' ?>>
+                        <?= e($format($car[$key], $unit)) ?>
+                    </td>
                 <?php } ?>
             </tr>
         <?php } ?>

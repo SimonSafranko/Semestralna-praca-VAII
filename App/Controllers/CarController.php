@@ -1,4 +1,5 @@
 <?php
+
 /*Pomáhalo AI*/
 
 namespace App\Controllers;

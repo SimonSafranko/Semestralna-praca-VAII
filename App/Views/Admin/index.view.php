@@ -1,4 +1,5 @@
 <?php
+
 /*Pomáhalo AI*/
 
 /** @var \Framework\Auth\AppUser $user */

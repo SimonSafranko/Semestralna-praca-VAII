@@ -1,4 +1,5 @@
 <?php
+
 /*Pomáhalo AI*/
 
 /** @var string $contentHTML */
@@ -27,7 +28,8 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
 <header class="site-header">
     <div class="container site-header__inner">
         <a class="brand" href="<?= $link->url('home.index') ?>">
-            <img src="<?= $link->asset('images/logo.png') ?>" alt="Logo <?= App\Configuration::APP_NAME ?>" width="40" height="40">
+            <img src="<?= $link->asset('images/logo.png') ?>" alt="Logo <?= App\Configuration::APP_NAME ?>"
+                 width="40" height="40">
             <span class="brand__name">CarSell<span>AndCompare</span></span>
         </a>
 
@@ -53,7 +55,9 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
 
         <div class="user-menu">
             <?php if ($user->isLoggedIn()) { ?>
-                <span class="user-menu__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?></span>
+                <span class="user-menu__avatar" aria-hidden="true">
+                    <?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?>
+                </span>
                 <span class="user-menu__name"><?= e($user->getName()) ?></span>
                 <a class="btn btn--small" href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
             <?php } else { ?>
