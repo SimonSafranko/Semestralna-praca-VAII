@@ -1,0 +1,5 @@
+.idea
+
+# Podmienky odovzdania (len lokálne)
+*.docx
+.claude/

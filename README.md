@@ -213,3 +213,27 @@ Rozširujúce funkcie
 - história zmien ceny,
 - hodnotenie predajcov,
 - komentáre k ponukám
+
+Spustenie aplikácie
+
+Aplikácia je postavená na frameworku Vaííčko (PHP 8.3, MVC). Spúšťa sa v prostredí Docker.
+
+1. Nainštalujte a spustite Docker Desktop.
+2. V koreňovom priečinku repozitára spustite:
+
+   ```
+   cd docker
+   docker compose up -d
+   ```
+
+3. Aplikácia je dostupná na http://localhost/ (Adminer na http://localhost:8080/).
+4. Zastavenie: `docker compose stop` v priečinku `docker`.
+
+V PhpStorme stačí otvoriť koreňový priečinok repozitára, kliknúť pravým tlačidlom na `docker/docker-compose.yml` a zvoliť Run.
+
+Stránky
+
+- Úvodná stránka: http://localhost/ (`HomeController::index`)
+- Porovnanie automobilov: http://localhost/?c=car&a=compare (`CarController::compare`)
+
+Pôvodná statická HTML/CSS verzia (úloha 4) je v priečinku `html`.
