@@ -22,6 +22,11 @@ class Configuration
     public const APP_NAME = 'CarSellAndCompare';
 
     /**
+     * Time zone used for dates created by the application (e.g. createdAt, updatedAt).
+     */
+    public const TIMEZONE = 'Europe/Bratislava';
+
+    /**
      * Version of the framework.
      */
     public const FW_VERSION = '3.0.7';

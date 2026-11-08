@@ -22,6 +22,7 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
     <title><?= App\Configuration::APP_NAME ?> – online autobazár</title>
     <link rel="icon" href="<?= $link->asset('images/logo.png') ?>" type="image/png">
     <link rel="stylesheet" href="<?= $link->asset('css/styl.css') ?>">
+    <script src="<?= $link->asset('js/script.js') ?>" defer></script>
 </head>
 <body>
 
@@ -39,7 +40,7 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
         <nav class="main-nav" aria-label="Hlavná navigácia">
             <ul>
                 <?= $navItem('home.index', 'Domov') ?>
-                <li><a href="#">Ponuky áut</a></li>
+                <?= $navItem('car.index', 'Ponuky áut') ?>
                 <?= $navItem('car.compare', 'Porovnanie', 3) ?>
                 <?php if ($user->isLoggedIn()) { ?>
                     <li><a href="#">Obľúbené</a></li>

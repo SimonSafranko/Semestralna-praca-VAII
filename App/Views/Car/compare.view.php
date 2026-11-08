@@ -18,7 +18,7 @@ $format = function (mixed $value, string $unit): string {
 <nav class="breadcrumb" aria-label="Navigačná cesta">
     <ol>
         <li><a href="<?= $link->url('home.index') ?>">Domov</a></li>
-        <li><a href="#">Ponuky áut</a></li>
+        <li><a href="<?= $link->url('car.index') ?>">Ponuky áut</a></li>
         <li>Porovnanie</li>
     </ol>
 </nav>

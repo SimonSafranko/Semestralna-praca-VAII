@@ -1,7 +1,7 @@
 /*Pomáhalo AI*/
 
 /* ==========================================================================
-   CarSellAndCompare – štýly rozloženia a stránky Porovnanie automobilov
+   CarSellAndCompare – štýly aplikácie
    ========================================================================== */
 
 :root {
@@ -15,6 +15,9 @@
     --c-surface: #ffffff;
     --c-best: #e8f5e9;
     --c-best-text: #1b6b2a;
+    --c-danger: #c62828;
+    --c-danger-bg: #fdecea;
+    --c-danger-text: #8a1c1c;
     --radius: 8px;
     --shadow: 0 1px 3px rgba(20, 30, 50, 0.08);
     --max-width: 1200px;
@@ -24,10 +27,6 @@
 *::before,
 *::after {
     box-sizing: border-box;
-}
-
-html {
-    -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -65,6 +64,38 @@ a {
     max-width: var(--max-width);
     margin: 0 auto;
     padding: 0 16px;
+}
+
+/* Spoločné: zoznamy bez odrážok (menu, navigačná cesta, pätička) */
+.main-nav ul,
+.breadcrumb ol,
+.site-footer nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* Spoločné: biela „karta“ s okrajom */
+.compare-toolbar,
+.compare-wrapper,
+.table-wrapper,
+.form {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+}
+
+.compare-wrapper,
+.table-wrapper,
+.form {
+    box-shadow: var(--shadow);
+}
+
+.compare-wrapper,
+.table-wrapper {
+    overflow: hidden;
 }
 
 /* --------------------------------------------------------------------------
@@ -115,10 +146,7 @@ a {
 }
 
 .main-nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
+    flex-wrap: nowrap;
     gap: 4px;
 }
 
@@ -192,7 +220,6 @@ a {
 
 .nav-toggle-label {
     display: none;
-    margin-left: auto;
     width: 44px;
     height: 44px;
     border: 1px solid var(--c-border);
@@ -217,9 +244,6 @@ a {
     content: "";
     position: absolute;
     left: 0;
-}
-
-.nav-toggle-label span::before {
     top: -6px;
 }
 
@@ -233,7 +257,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Tlačidlá a formulárové prvky
+   Tlačidlá a prepínač
    -------------------------------------------------------------------------- */
 
 .btn {
@@ -258,7 +282,8 @@ a {
     color: var(--c-primary);
 }
 
-.btn--primary {
+.btn--primary,
+.btn--primary:hover {
     background: var(--c-primary);
     border-color: var(--c-primary);
     color: #fff;
@@ -266,6 +291,16 @@ a {
 
 .btn--primary:hover {
     background: var(--c-primary-dark);
+}
+
+.btn--danger {
+    color: var(--c-danger);
+    border-color: #e6b3b3;
+}
+
+.btn--danger:hover {
+    background: var(--c-danger);
+    border-color: var(--c-danger);
     color: #fff;
 }
 
@@ -323,7 +358,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Hlavný obsah
+   Hlavný obsah a pätička
    -------------------------------------------------------------------------- */
 
 .site-main {
@@ -332,12 +367,8 @@ a {
 }
 
 .breadcrumb ol {
-    list-style: none;
-    margin: 0 0 12px;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
     gap: 6px;
+    margin-bottom: 12px;
     font-size: 0.875rem;
     color: var(--c-muted);
 }
@@ -363,11 +394,28 @@ a {
     color: var(--c-muted);
 }
 
-.placeholder {
-    min-height: 420px;
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.page-header .page-title {
+    margin: 0;
+}
+
+.placeholder,
+.empty-state {
     border: 2px dashed var(--c-border);
     border-radius: var(--radius);
     background: var(--c-surface);
+}
+
+.placeholder {
+    min-height: 420px;
     padding: 24px;
     display: grid;
     gap: 16px;
@@ -381,7 +429,8 @@ a {
     color: var(--c-muted);
 }
 
-.placeholder__block--wide {
+.placeholder__block--wide,
+.form-field--wide {
     grid-column: 1 / -1;
 }
 
@@ -399,9 +448,11 @@ a {
     margin-top: 16px;
 }
 
-/* --------------------------------------------------------------------------
-   Pätička
-   -------------------------------------------------------------------------- */
+.empty-state {
+    padding: 32px;
+    text-align: center;
+    color: var(--c-muted);
+}
 
 .site-footer {
     background: var(--c-text);
@@ -419,11 +470,6 @@ a {
 }
 
 .site-footer nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
     gap: 16px;
 }
 
@@ -441,45 +487,43 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Stránka Porovnanie automobilov
+   Tabuľky (porovnanie a zoznam ponúk)
    -------------------------------------------------------------------------- */
 
-.compare-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 24px;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-}
-
-.compare-toolbar__actions {
-    margin-left: auto;
-}
-
-.compare-wrapper {
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
+.compare,
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
 }
 
 .compare {
-    width: 100%;
-    border-collapse: collapse;
     table-layout: fixed;
 }
 
 .compare th,
-.compare td {
+.compare td,
+.data-table th,
+.data-table td {
     padding: 10px 14px;
     border-bottom: 1px solid var(--c-border);
     text-align: left;
     vertical-align: middle;
+}
+
+.compare tbody tr:last-child,
+.compare tbody tr:last-child > *,
+.data-table tbody tr:last-child,
+.data-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+/* Popisy riadkov a stĺpcov */
+.compare tbody th,
+.compare thead .compare__param-col,
+.data-table thead th {
+    background: var(--c-bg);
+    font-weight: 600;
+    color: var(--c-muted);
 }
 
 .compare td + td,
@@ -492,26 +536,9 @@ a {
     width: 170px;
 }
 
-.compare tbody th {
-    background: var(--c-bg);
-    font-weight: 600;
-    color: var(--c-muted);
-}
-
-.compare tbody tr:last-child th,
-.compare tbody tr:last-child td {
-    border-bottom: 0;
-}
-
 .compare thead th {
     vertical-align: top;
     font-weight: 400;
-}
-
-.compare thead .compare__param-col {
-    background: var(--c-bg);
-    font-weight: 600;
-    color: var(--c-muted);
 }
 
 .compare .best {
@@ -525,7 +552,20 @@ a {
     color: var(--c-accent);
 }
 
-/* Karta auta v hlavičke tabuľky */
+.compare-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.compare-toolbar__actions {
+    margin-left: auto;
+}
+
+/* Karta auta v hlavičke porovnania */
 .car {
     display: flex;
     flex-direction: column;
@@ -573,22 +613,176 @@ a {
     gap: 8px;
 }
 
-.car__price {
-    font-size: 1.2rem;
+.car__price,
+.data-table__price {
     font-weight: 700;
     color: var(--c-primary);
 }
 
+.car__price {
+    font-size: 1.2rem;
+}
+
 .car__fav[aria-pressed="true"] {
-    color: #c62828;
-    border-color: #c62828;
+    color: var(--c-danger);
+    border-color: var(--c-danger);
+}
+
+/* Zoznam ponúk */
+.data-table thead th {
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.data-table tbody tr:hover {
+    background: #f9fafc;
+}
+
+.data-table__title {
+    font-weight: 600;
+}
+
+.data-table__title small {
+    display: block;
+    font-weight: 400;
+    color: var(--c-muted);
+}
+
+.data-table__price,
+.data-table__actions {
+    white-space: nowrap;
+}
+
+.data-table__actions {
+    text-align: right;
+}
+
+.data-table__actions form {
+    display: inline;
+}
+
+.data-table tr.is-invalid > *,
+.data-table tr.is-invalid .data-table__price {
+    color: var(--c-muted);
+}
+
+.data-table tr.is-invalid .data-table__price {
+    text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+   Formulár a hlásenia
+   -------------------------------------------------------------------------- */
+
+.status-badge,
+.alert--error {
+    background: var(--c-danger-bg);
+    color: var(--c-danger-text);
+}
+
+.status-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.alert {
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #f5c2c0;
+    border-radius: var(--radius);
+}
+
+.alert ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
+.form {
+    padding: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-field .switch {
+    align-self: flex-start;
+}
+
+/* Textové polia; zaškrtávacie pole (prepínač) má vlastný štýl */
+.form-field input:not([type="checkbox"]),
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 1px;
+    border-color: var(--c-primary);
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.record-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--c-border);
+    font-size: 0.875rem;
+    color: var(--c-muted);
+}
+
+.record-info dt {
+    font-weight: 600;
+}
+
+.record-info dd {
+    margin: 0;
 }
 
 /* --------------------------------------------------------------------------
    Responzivita
    -------------------------------------------------------------------------- */
 
-/* Tablet a menšie: navigácia sa skryje do rozbaľovacieho menu */
+/* Tablet a menšie: navigácia sa skryje do rozbaľovacieho menu, zoznam ponúk sa zobrazí ako karty */
 @media (max-width: 1024px) {
     .site-header__inner {
         flex-wrap: wrap;
@@ -597,18 +791,14 @@ a {
         padding-bottom: 10px;
     }
 
-    .nav-toggle-label {
-        display: inline-flex;
-        order: 2;
-    }
-
     .user-menu {
         order: 1;
         margin-left: auto;
     }
 
     .nav-toggle-label {
-        margin-left: 0;
+        display: inline-flex;
+        order: 2;
     }
 
     .main-nav {
@@ -631,21 +821,58 @@ a {
         padding: 10px 12px;
     }
 
-    .placeholder {
-        grid-template-columns: repeat(2, 1fr);
+    .placeholder,
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .data-table thead {
+        display: none;
+    }
+
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table th,
+    .data-table td {
+        display: block;
+    }
+
+    .data-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--c-border);
+    }
+
+    .data-table tbody th,
+    .data-table tbody td {
+        padding: 0;
+        border: 0;
+    }
+
+    .data-table__title,
+    .data-table__actions {
+        grid-column: 1 / -1;
+    }
+
+    .data-table__actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .data-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.75rem;
+        color: var(--c-muted);
     }
 }
 
 /* Mobil */
 @media (max-width: 700px) {
-    .brand__name {
-        font-size: 1.05rem;
-    }
-
-    .site-header__inner {
-        flex-wrap: wrap;
-    }
-
     .brand {
         flex-shrink: 1;
         min-width: 0;
@@ -654,6 +881,10 @@ a {
     .brand img {
         width: 34px;
         height: 34px;
+    }
+
+    .brand__name {
+        font-size: 1.05rem;
     }
 
     .user-menu__name,
@@ -669,8 +900,13 @@ a {
         font-size: 1.4rem;
     }
 
-    .placeholder {
+    .placeholder,
+    .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .placeholder,
+    .form {
         min-height: 0;
         padding: 16px;
     }
@@ -680,7 +916,8 @@ a {
         align-items: stretch;
     }
 
-    .compare-toolbar__actions {
+    .compare-toolbar__actions,
+    .site-footer__author {
         margin-left: 0;
     }
 
@@ -688,12 +925,11 @@ a {
         width: 100%;
     }
 
-    .site-footer__author {
-        margin-left: 0;
+    .data-table tbody tr {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Tabuľka sa mení na bloky: hore autá vedľa seba,
-       pod nimi každý parameter ako samostatný riadok s hodnotami áut */
+    /* Porovnanie: hore autá vedľa seba, pod nimi každý parameter ako samostatný riadok s hodnotami áut */
     .compare,
     .compare thead,
     .compare tbody,
@@ -703,25 +939,56 @@ a {
         display: block;
     }
 
-    .compare thead tr {
+    .compare thead tr,
+    .compare tbody tr {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-bottom: 1px solid var(--c-border);
+    }
+
+    .compare thead tr {
         gap: 8px;
         padding: 10px;
-        border-bottom: 1px solid var(--c-border);
     }
 
     .compare thead .compare__param-col {
         display: none;
     }
 
-    .compare thead th {
-        padding: 0;
-        border: 0;
+    .compare th,
+    .compare td,
+    .compare thead th + th,
+    .compare tbody th + td {
+        border-bottom: 0;
+        border-left: 0;
     }
 
-    .compare thead th + th {
-        border-left: 0;
+    .compare thead th {
+        padding: 0;
+    }
+
+    .compare tbody th {
+        grid-column: 1 / -1;
+        padding: 6px 10px;
+        font-size: 0.85rem;
+    }
+
+    .compare tbody td {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+    }
+
+    .compare tbody td + td {
+        border-left: 1px solid var(--c-border);
+    }
+
+    .compare tbody td::before {
+        content: attr(data-car);
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 400;
+        color: var(--c-muted);
     }
 
     .car__title {
@@ -740,41 +1007,5 @@ a {
         width: 28px;
         height: 28px;
         font-size: 0.85rem;
-    }
-
-    .compare tbody tr {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-bottom: 1px solid var(--c-border);
-    }
-
-    .compare tbody tr:last-child {
-        border-bottom: 0;
-    }
-
-    .compare tbody th {
-        grid-column: 1 / -1;
-        padding: 6px 10px;
-        border-bottom: 0;
-        font-size: 0.85rem;
-    }
-
-    .compare tbody td {
-        padding: 8px 10px;
-        border-bottom: 0;
-        font-size: 0.9rem;
-        overflow-wrap: anywhere;
-    }
-
-    .compare tbody th + td {
-        border-left: 0;
-    }
-
-    .compare tbody td::before {
-        content: attr(data-car);
-        display: block;
-        font-size: 0.7rem;
-        font-weight: 400;
-        color: var(--c-muted);
     }
 }
