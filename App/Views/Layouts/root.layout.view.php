@@ -6,13 +6,8 @@
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 
-// Položka menu je aktívna, ak jej odkaz vedie na aktuálnu akciu kontroléra
-$isActive = fn(string $destination): bool => $link->url([]) === $link->url($destination);
-$navItem = function (string $destination, string $label, ?int $badge = null) use ($link, $isActive): string {
-    $current = $isActive($destination) ? ' aria-current="page"' : '';
-    $badgeHtml = $badge !== null ? ' <span class="badge">' . e($badge) . '</span>' : '';
-    return '<li><a href="' . e($link->url($destination)) . '"' . $current . '>' . e($label) . $badgeHtml . '</a></li>';
-};
+// Adresa aktuálnej stránky; položka menu s rovnakou adresou sa zvýrazní
+$current = $link->url([]);
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -39,16 +34,39 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
 
         <nav class="main-nav" aria-label="Hlavná navigácia">
             <ul>
-                <?= $navItem('home.index', 'Domov') ?>
-                <?= $navItem('car.index', 'Ponuky áut') ?>
-                <?= $navItem('car.compare', 'Porovnanie', 3) ?>
+                <li>
+                    <a href="<?= $link->url('home.index') ?>"
+                        <?= $current === $link->url('home.index') ? 'aria-current="page"' : '' ?>>Domov</a>
+                </li>
+                <li>
+                    <a href="<?= $link->url('car.index') ?>"
+                        <?= $current === $link->url('car.index') ? 'aria-current="page"' : '' ?>>Ponuky áut</a>
+                </li>
+                <li>
+                    <a href="<?= $link->url('car.compare') ?>"
+                        <?= $current === $link->url('car.compare') ? 'aria-current="page"' : '' ?>>
+                        Porovnanie <span class="badge">3</span>
+                    </a>
+                </li>
                 <?php if ($user->isLoggedIn()) { ?>
-                    <li><a href="#">Obľúbené</a></li>
-                    <li><a href="#">Správy <span class="badge">2</span></a></li>
-                    <li><a href="#">Moje ponuky</a></li>
-                    <?= $navItem('admin.index', 'Administrácia') ?>
+                    <li>
+                        <a href="<?= $link->url('message.index') ?>"
+                            <?= $current === $link->url('message.index') ? 'aria-current="page"' : '' ?>>Správy</a>
+                    </li>
+                    <?php if ($user->isAdmin()) { ?>
+                        <li>
+                            <a href="<?= $link->url('admin.index') ?>"
+                                <?= $current === $link->url('admin.index') ? 'aria-current="page"' : '' ?>>
+                                Administrácia
+                            </a>
+                        </li>
+                    <?php } ?>
                     <li class="nav-mobile-only"><a href="<?= $link->url('auth.logout') ?>">Odhlásiť</a></li>
                 <?php } else { ?>
+                    <li>
+                        <a href="<?= $link->url('auth.register') ?>"
+                            <?= $current === $link->url('auth.register') ? 'aria-current="page"' : '' ?>>Registrácia</a>
+                    </li>
                     <li class="nav-mobile-only"><a href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť</a></li>
                 <?php } ?>
             </ul>
@@ -57,7 +75,7 @@ $navItem = function (string $destination, string $label, ?int $badge = null) use
         <div class="user-menu">
             <?php if ($user->isLoggedIn()) { ?>
                 <span class="user-menu__avatar" aria-hidden="true">
-                    <?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?>
+                    <?= e(mb_strtoupper(mb_substr($user->getName(), 0, 1))) ?>
                 </span>
                 <span class="user-menu__name"><?= e($user->getName()) ?></span>
                 <a class="btn btn--small" href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>

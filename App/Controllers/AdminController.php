@@ -23,11 +23,11 @@ class AdminController extends BaseController
      * on the authentication state.
      *
      * @param string $action The name of the action to authorize.
-     * @return bool Returns true if the user is logged in; false otherwise.
+     * @return bool Returns true if the user is logged in as an administrator; false otherwise.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return $this->user->isLoggedIn() && $this->user->isAdmin();
     }
 
     /**

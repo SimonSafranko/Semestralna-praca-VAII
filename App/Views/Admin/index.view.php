@@ -9,6 +9,6 @@
 <section class="placeholder" aria-label="Administrácia">
     <div class="placeholder__block placeholder__block--wide">
         <h2>Vitajte, <?= e($user->getName()) ?>!</h2>
-        <p>Táto časť aplikácie je dostupná len po prihlásení. Neskôr tu bude správa používateľov a ponúk.</p>
+        <p>Táto časť aplikácie je dostupná len administrátorovi. Neskôr tu bude správa používateľov a ponúk.</p>
     </div>
 </section>

@@ -234,6 +234,24 @@ V PhpStorme stačí otvoriť koreňový priečinok repozitára, kliknúť pravý
 Stránky
 
 - Úvodná stránka: http://localhost/ (`HomeController::index`)
+- Ponuky áut (zoznam, pridanie, úprava, zmazanie): http://localhost/?c=car (`CarController`)
 - Porovnanie automobilov: http://localhost/?c=car&a=compare (`CarController::compare`)
+- Správy predajcom (zoznam, nová správa, úprava, zmazanie): http://localhost/?c=message (`MessageController`)
+- Prihlásenie a registrácia: http://localhost/?c=auth&a=login, http://localhost/?c=auth&a=register (`AuthController`)
+
+Testovacie účty
+
+Všetky ukážkové účty majú heslo `heslo123`:
+
+- `admin` – administrátor (môže upravovať a mazať všetky ponuky a správy)
+- `peter`, `jana`, `autocentrum` – bežní používatelia (predajcovia ukážkových áut)
+
+Databáza
+
+SQL skripty v `docker/sql` sa spustia pri prvom štarte (prázdna databáza) v poradí podľa názvu:
+`01_users.sql`, `02_cars.sql` (cudzí kľúč `userId` → `users`) a `03_messages.sql`
+(cudzie kľúče `carId` → `cars`, `senderId` a `recipientId` → `users`).
+Ak sa skripty zmenia, databázu treba vytvoriť nanovo: v priečinku `docker` spustiť `docker compose down -v`
+a potom `docker compose up -d` (zmaže všetky dáta v databáze projektu).
 
 Pôvodná statická HTML/CSS verzia (úloha 4) je v priečinku `html`.

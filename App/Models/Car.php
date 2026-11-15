@@ -23,6 +23,7 @@ class Car extends Model
     protected static ?array $fillable = ['brand', 'model', 'fuel', 'transmission', 'bodyType', 'description'];
 
     protected ?int $id = null;
+    protected ?int $userId = null; // predajca (cudzí kľúč na users), nastavuje kontrolér
     protected ?string $brand = null;
     protected ?string $model = null;
     protected ?int $year = null;
@@ -45,6 +46,24 @@ class Car extends Model
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(?int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    /**
+     * Predajca auta (vzťah users 1:N cars).
+     */
+    public function getSeller(): ?User
+    {
+        return $this->userId === null ? null : User::getOne($this->userId);
     }
 
     public function getBrand(): ?string

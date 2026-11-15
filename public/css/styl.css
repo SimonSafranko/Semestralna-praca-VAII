@@ -661,6 +661,21 @@ a {
     display: inline;
 }
 
+/* Sekcie na stránke správ */
+.section + .section {
+    margin-top: 28px;
+}
+
+.section__title {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+}
+
+.section__title small {
+    font-weight: 400;
+    color: var(--c-muted);
+}
+
 .data-table tr.is-invalid > *,
 .data-table tr.is-invalid .data-table__price {
     color: var(--c-muted);
@@ -710,6 +725,15 @@ a {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+}
+
+/* Úzky jednostĺpcový formulár (prihlásenie, registrácia, správa) */
+.form--narrow {
+    max-width: 560px;
+}
+
+.form-grid.form-grid--single {
+    grid-template-columns: 1fr;
 }
 
 .form-field {
@@ -770,12 +794,183 @@ a {
     color: var(--c-muted);
 }
 
+/* Informácie nad formulárom (napr. auto a príjemca pri odpovedi) */
+.record-info.record-info--top {
+    margin: 0;
+    padding: 0 0 16px;
+    border-top: 0;
+    border-bottom: 1px solid var(--c-border);
+}
+
 .record-info dt {
     font-weight: 600;
 }
 
 .record-info dd {
     margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Správy: zoznam konverzácií a konverzácia ako chat
+   -------------------------------------------------------------------------- */
+
+.conversation-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.conversation-item {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+    padding: 12px 16px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    color: var(--c-text);
+    text-decoration: none;
+}
+
+.conversation-item:hover {
+    border-color: var(--c-primary);
+}
+
+.conversation-item__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.conversation-item__date,
+.conversation-item__who,
+.conversation-item__last,
+.conversation__meta,
+.chat__time,
+.chat__empty {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+/* Dlhá posledná správa sa skráti na jeden riadok s „…“ */
+.conversation-item__last {
+    color: var(--c-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.conversation {
+    max-width: 760px;
+}
+
+.conversation__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.conversation__title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.conversation__meta {
+    margin: 4px 0 0;
+}
+
+.chat {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+}
+
+/* Správy druhej strany vľavo, moje vpravo */
+.chat__item {
+    align-self: flex-start;
+    max-width: 80%;
+}
+
+.chat__item--mine {
+    align-self: flex-end;
+    text-align: right;
+}
+
+.chat__bubble {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 12px 12px 12px 2px;
+    background: var(--c-bg);
+    text-align: left;
+}
+
+.chat__item--mine .chat__bubble {
+    border-radius: 12px 12px 2px 12px;
+    background: var(--c-primary);
+    color: #fff;
+}
+
+.chat__author {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.chat__text {
+    margin: 2px 0;
+    overflow-wrap: anywhere;
+}
+
+.chat__item--mine .chat__time {
+    color: #dbe5f3;
+}
+
+.chat__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 2px;
+    font-size: 0.8rem;
+}
+
+.chat__actions form {
+    display: inline;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-danger);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.chat-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.chat-form textarea {
+    flex: 1;
+    padding: 9px 11px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    font: inherit;
+    resize: vertical;
 }
 
 /* --------------------------------------------------------------------------
@@ -927,6 +1122,15 @@ a {
 
     .data-table tbody tr {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chat__item {
+        max-width: 92%;
+    }
+
+    .chat-form {
+        flex-direction: column;
+        align-items: stretch;
     }
 
     /* Porovnanie: hore autá vedľa seba, pod nimi každý parameter ako samostatný riadok s hodnotami áut */

@@ -8,18 +8,6 @@
 
 $isNew = $car->getId() === null;
 
-// Vypíše <option> prvky a označí aktuálne vybranú hodnotu
-$options = function (array $values, ?string $selected): string {
-    $html = '<option value="">– vyberte –</option>';
-    foreach ($values as $value) {
-        $attr = $value === $selected ? ' selected' : '';
-        $html .= '<option value="' . e($value) . '"' . $attr . '>' . e($value) . '</option>';
-    }
-    return $html;
-};
-
-// Dátum z DB (2026-10-02 09:15:00) zobrazíme v slovenskom tvare (2. 10. 2026 09:15)
-$date = fn(?string $value): string => $value === null ? '' : date('j. n. Y H:i', strtotime($value));
 ?>
 <nav class="breadcrumb" aria-label="Navigačná cesta">
     <ol>
@@ -85,18 +73,29 @@ $date = fn(?string $value): string => $value === null ? '' : date('j. n. Y H:i',
         </div>
         <div class="form-field">
             <label for="fuel">Palivo *</label>
-            <select id="fuel" name="fuel" required><?= $options(\App\Models\Car::FUELS, $car->getFuel()) ?></select>
+            <select id="fuel" name="fuel" required>
+                <option value="">– vyberte –</option>
+                <?php foreach (\App\Models\Car::FUELS as $value) { ?>
+                    <option<?= $value === $car->getFuel() ? ' selected' : '' ?>><?= e($value) ?></option>
+                <?php } ?>
+            </select>
         </div>
         <div class="form-field">
             <label for="transmission">Prevodovka *</label>
             <select id="transmission" name="transmission" required>
-                <?= $options(\App\Models\Car::TRANSMISSIONS, $car->getTransmission()) ?>
+                <option value="">– vyberte –</option>
+                <?php foreach (\App\Models\Car::TRANSMISSIONS as $value) { ?>
+                    <option<?= $value === $car->getTransmission() ? ' selected' : '' ?>><?= e($value) ?></option>
+                <?php } ?>
             </select>
         </div>
         <div class="form-field">
             <label for="bodyType">Karoséria *</label>
             <select id="bodyType" name="bodyType" required>
-                <?= $options(\App\Models\Car::BODY_TYPES, $car->getBodyType()) ?>
+                <option value="">– vyberte –</option>
+                <?php foreach (\App\Models\Car::BODY_TYPES as $value) { ?>
+                    <option<?= $value === $car->getBodyType() ? ' selected' : '' ?>><?= e($value) ?></option>
+                <?php } ?>
             </select>
         </div>
         <div class="form-field form-field--wide">
@@ -116,14 +115,14 @@ $date = fn(?string $value): string => $value === null ? '' : date('j. n. Y H:i',
         <dl class="record-info">
             <div>
                 <dt>Vytvoril</dt>
-                <dd><?= e($car->getCreatedBy()) ?>, <?= e($date($car->getCreatedAt())) ?></dd>
+                <dd><?= e($car->getCreatedBy()) ?>, <?= e(\App\Helpers\Format::date($car->getCreatedAt())) ?></dd>
             </div>
             <div>
                 <dt>Naposledy zmenil</dt>
                 <dd>
                     <?= $car->getUpdatedAt() === null
                         ? '–'
-                        : e($car->getUpdatedBy()) . ', ' . e($date($car->getUpdatedAt())) ?>
+                        : e($car->getUpdatedBy()) . ', ' . e(\App\Helpers\Format::date($car->getUpdatedAt())) ?>
                 </dd>
             </div>
         </dl>

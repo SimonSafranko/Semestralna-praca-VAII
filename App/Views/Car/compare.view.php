@@ -7,13 +7,6 @@
 /** @var array $params */
 /** @var array $best */
 
-// Číselné hodnoty s jednotkou formátujeme s oddeľovačom tisícov (rok výroby nie)
-$format = function (mixed $value, string $unit): string {
-    if (is_int($value) && $unit !== '') {
-        $value = number_format($value, 0, ',', "\u{00A0}");
-    }
-    return $unit !== '' ? $value . "\u{00A0}" . $unit : (string)$value;
-};
 ?>
 <nav class="breadcrumb" aria-label="Navigačná cesta">
     <ol>
@@ -56,7 +49,7 @@ $format = function (mixed $value, string $unit): string {
                         </div>
                         <h2 class="car__title"><a href="#"><?= e($car['name']) ?></a></h2>
                         <div class="car__meta">
-                            <span class="car__price"><?= e($format($car['price'], '€')) ?></span>
+                            <span class="car__price"><?= \App\Helpers\Format::number($car['price']) ?> €</span>
                             <?php if ($car['favorite']) { ?>
                                 <button type="button" class="btn btn--icon car__fav" aria-pressed="true"
                                         title="Odobrať z obľúbených">♥</button>
@@ -71,13 +64,17 @@ $format = function (mixed $value, string $unit): string {
         </tr>
         </thead>
         <tbody>
-        <?php foreach ($params as $key => [$label, $unit]) { ?>
+        <?php foreach ($params as $param) { ?>
             <tr>
-                <th scope="row"><?= e($label) ?></th>
+                <th scope="row"><?= e($param['label']) ?></th>
                 <?php foreach ($cars as $car) { ?>
-                    <?php $isBest = isset($best[$key]) && $car[$key] === $best[$key]; ?>
+                    <?php
+                    $value = $car[$param['key']];
+                    $isBest = isset($best[$param['key']]) && $value === $best[$param['key']];
+                    ?>
                     <td data-car="<?= e($car['short']) ?>"<?= $isBest ? ' class="best"' : '' ?>>
-                        <?= e($format($car[$key], $unit)) ?>
+                        <?= is_int($value) && $param['unit'] !== '' ? \App\Helpers\Format::number($value) : e($value) ?>
+                        <?= e($param['unit']) ?>
                     </td>
                 <?php } ?>
             </tr>

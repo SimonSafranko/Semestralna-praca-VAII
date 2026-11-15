@@ -7,3 +7,11 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
     }
 });
+
+// Povinné textové pole (textarea) nesmie obsahovať len medzery; atribút pattern pri textarea nefunguje
+document.addEventListener('input', (event) => {
+    const field = event.target;
+    if (field.matches('textarea[required]')) {
+        field.setCustomValidity(field.value.trim() === '' ? 'Vyplňte toto pole.' : '');
+    }
+});

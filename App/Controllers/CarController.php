@@ -19,12 +19,44 @@ use Framework\Http\Responses\Response;
 class CarController extends BaseController
 {
     /**
+     * Zoznam a porovnanie vidí každý. Pridávať môže prihlásený používateľ,
+     * upravovať a mazať len predajca danej ponuky alebo administrátor.
+     */
+    public function authorize(Request $request, string $action): bool
+    {
+        if ($action === 'index' || $action === 'compare') {
+            return true;
+        }
+        if (!$this->user->isLoggedIn()) {
+            $this->app->getSession()->set('returnUrl', $request->server('REQUEST_URI'));
+            return false;
+        }
+
+        switch ($action) {
+            case 'add':
+                return true;
+            case 'edit':
+            case 'save':
+            case 'delete':
+                $id = (int)$request->value('id');
+                if ($id === 0) {
+                    return $action === 'save'; // nová ponuka
+                }
+                $car = Car::getOne($id);
+                // neexistujúcu ponuku povolíme, akcia sama vráti chybu 404
+                return $car === null || $this->canManage($car);
+            default:
+                return false;
+        }
+    }
+
+    /**
      * Zoznam všetkých ponúk automobilov (Read), najnovšie ako prvé.
      */
     public function index(Request $request): Response
     {
         return $this->html([
-            'cars' => Car::getAll(orderBy: '`createdAt` DESC, `id` DESC'),
+            'cars' => Car::getAll(null, [], '`createdAt` DESC'),
         ]);
     }
 
@@ -66,8 +98,9 @@ class CarController extends BaseController
 
         // Informačné údaje: kto a kedy záznam vytvoril, resp. naposledy zmenil
         $now = date('Y-m-d H:i:s');
-        $userName = $this->user->isLoggedIn() ? $this->user->getName() : 'anonym';
+        $userName = $this->user->getName();
         if ($car->getId() === null) {
+            $car->setUserId($this->user->getId()); // predajcom je prihlásený používateľ
             $car->setCreatedAt($now);
             $car->setCreatedBy($userName);
         } else {
@@ -122,26 +155,30 @@ class CarController extends BaseController
             ],
         ];
 
-        // Porovnávané parametre: kľúč => [popis, jednotka, čo je najlepšia hodnota (min/max/null)]
+        // Porovnávané parametre. 'best' určuje, či je lepšia najnižšia (min) alebo najvyššia (max) hodnota.
         $params = [
-            'price' => ['Cena', '€', 'min'],
-            'year' => ['Rok výroby', '', 'max'],
-            'mileage' => ['Najazdené km', 'km', 'min'],
-            'fuel' => ['Palivo', '', null],
-            'transmission' => ['Prevodovka', '', null],
-            'power' => ['Výkon', 'kW', 'max'],
-            'engine' => ['Objem motora', 'cm³', null],
-            'body' => ['Karoséria', '', null],
-            'seller' => ['Predajca', '', null],
+            ['key' => 'price', 'label' => 'Cena', 'unit' => '€', 'best' => 'min'],
+            ['key' => 'year', 'label' => 'Rok výroby', 'unit' => '', 'best' => 'max'],
+            ['key' => 'mileage', 'label' => 'Najazdené km', 'unit' => 'km', 'best' => 'min'],
+            ['key' => 'fuel', 'label' => 'Palivo', 'unit' => '', 'best' => null],
+            ['key' => 'transmission', 'label' => 'Prevodovka', 'unit' => '', 'best' => null],
+            ['key' => 'power', 'label' => 'Výkon', 'unit' => 'kW', 'best' => 'max'],
+            ['key' => 'engine', 'label' => 'Objem motora', 'unit' => 'cm³', 'best' => null],
+            ['key' => 'body', 'label' => 'Karoséria', 'unit' => '', 'best' => null],
+            ['key' => 'seller', 'label' => 'Predajca', 'unit' => '', 'best' => null],
         ];
 
-        // Pre každý číselný parameter nájdeme najlepšiu hodnotu
+        // Pre každý číselný parameter nájdeme najlepšiu hodnotu spomedzi áut
         $best = [];
-        foreach ($params as $key => [, , $rule]) {
-            if ($rule !== null) {
-                $values = array_column($cars, $key);
-                $best[$key] = $rule === 'min' ? min($values) : max($values);
+        foreach ($params as $param) {
+            if ($param['best'] === null) {
+                continue;
             }
+            $values = [];
+            foreach ($cars as $car) {
+                $values[] = $car[$param['key']];
+            }
+            $best[$param['key']] = $param['best'] === 'min' ? min($values) : max($values);
         }
 
         return $this->html([
@@ -149,6 +186,14 @@ class CarController extends BaseController
             'params' => $params,
             'best' => $best,
         ]);
+    }
+
+    /**
+     * Môže prihlásený používateľ upravovať a mazať danú ponuku? (predajca alebo administrátor)
+     */
+    private function canManage(Car $car): bool
+    {
+        return $car->getUserId() === $this->user->getId() || $this->user->isAdmin();
     }
 
     /**
@@ -201,42 +246,41 @@ class CarController extends BaseController
             $errors[] = 'Popis môže mať najviac 2000 znakov.';
         }
 
-        // Číselné polia kontrolujeme pred nastavením do modelu (atribúty sú typu ?int)
+        // Číselné polia: toInt() vráti null, ak hodnota nie je celé číslo
+        $car->setYear($this->toInt($request->post('year')));
+        $car->setPrice($this->toInt($request->post('price')));
+        $car->setMileage($this->toInt($request->post('mileage')));
+        $car->setPower($this->toInt($request->post('power')));
+        $car->setEngine($this->toInt($request->post('engine')));
+
         $maxYear = (int)date('Y') + 1;
-        $car->setYear($this->readInt($request, 'year', 'Rok výroby', 1950, $maxYear, $errors));
-        $car->setPrice($this->readInt($request, 'price', 'Cena', 1, 10000000, $errors));
-        $car->setMileage($this->readInt($request, 'mileage', 'Najazdené km', 0, 2000000, $errors));
-        $car->setPower($this->readInt($request, 'power', 'Výkon', 1, 1500, $errors));
-        $car->setEngine($this->readInt($request, 'engine', 'Objem motora', 50, 10000, $errors, false));
+        if ($car->getYear() === null || $car->getYear() < 1950 || $car->getYear() > $maxYear) {
+            $errors[] = "Rok výroby musí byť celé číslo od 1950 do $maxYear.";
+        }
+        if ($car->getPrice() === null || $car->getPrice() < 1 || $car->getPrice() > 10000000) {
+            $errors[] = 'Cena musí byť celé číslo od 1 do 10 000 000.';
+        }
+        if ($car->getMileage() === null || $car->getMileage() < 0 || $car->getMileage() > 2000000) {
+            $errors[] = 'Najazdené km musia byť celé číslo od 0 do 2 000 000.';
+        }
+        if ($car->getPower() === null || $car->getPower() < 1 || $car->getPower() > 1500) {
+            $errors[] = 'Výkon musí byť celé číslo od 1 do 1500.';
+        }
+        // Objem motora je nepovinný (elektromobil), ak je vyplnený, musí byť v rozsahu
+        $engineFilled = trim((string)$request->post('engine')) !== '';
+        if ($engineFilled && ($car->getEngine() === null || $car->getEngine() < 50 || $car->getEngine() > 10000)) {
+            $errors[] = 'Objem motora musí byť celé číslo od 50 do 10 000.';
+        }
 
         return $errors;
     }
 
     /**
-     * Prečíta celé číslo z formulára a overí jeho rozsah. Pri chybe pridá hlásenie do $errors a vráti null.
+     * Prevedie hodnotu z formulára na celé číslo. Ak to nie je celé číslo (alebo je prázdna), vráti null.
      */
-    private function readInt(
-        Request $request,
-        string $key,
-        string $label,
-        int $min,
-        int $max,
-        array &$errors,
-        bool $required = true
-    ): ?int {
-        $raw = trim((string)$request->post($key));
-        if ($raw === '') {
-            if ($required) {
-                $errors[] = "Pole „{$label}“ je povinné.";
-            }
-            return null;
-        }
-
-        $value = filter_var($raw, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
-        if ($value === false) {
-            $errors[] = "Pole „{$label}“ musí byť celé číslo od {$min} do {$max}.";
-            return null;
-        }
-        return $value;
+    private function toInt(mixed $value): ?int
+    {
+        $number = filter_var(trim((string)$value), FILTER_VALIDATE_INT);
+        return $number === false ? null : $number;
     }
 }
