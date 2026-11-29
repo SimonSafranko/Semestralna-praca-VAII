@@ -22,6 +22,43 @@
 <?php if (count($cars) === 0) { ?>
     <p class="empty-state">Zatiaľ tu nie sú žiadne ponuky. Pridajte prvú.</p>
 <?php } else { ?>
+    <!-- Filtrovanie a triedenie zabezpečuje JavaScript (trieda CarListFilter), bez neho zostane panel skrytý -->
+    <form class="filter-bar" id="car-filter" role="search" aria-label="Filtrovanie ponúk" hidden>
+        <div class="filter-bar__field">
+            <label for="filter-search">Hľadať</label>
+            <input type="search" id="filter-search" name="search" placeholder="Značka alebo model">
+        </div>
+        <div class="filter-bar__field">
+            <label for="filter-fuel">Palivo</label>
+            <select id="filter-fuel" name="fuel">
+                <option value="">Všetky</option>
+                <?php foreach (\App\Models\Car::FUELS as $fuel) { ?>
+                    <option><?= e($fuel) ?></option>
+                <?php } ?>
+            </select>
+        </div>
+        <div class="filter-bar__field">
+            <label for="filter-price">Max. cena (€)</label>
+            <input type="number" id="filter-price" name="maxPrice" min="0" step="500" placeholder="bez limitu">
+        </div>
+        <div class="filter-bar__field">
+            <label for="filter-sort">Zoradiť</label>
+            <select id="filter-sort" name="sort">
+                <option value="newest">Najnovšie</option>
+                <option value="price-asc">Cena od najnižšej</option>
+                <option value="price-desc">Cena od najvyššej</option>
+                <option value="year-desc">Rok od najnovšieho</option>
+                <option value="mileage-asc">Najmenej najazdené</option>
+            </select>
+        </div>
+        <label class="switch">
+            <input type="checkbox" name="onlyValid">
+            Len platné
+        </label>
+        <button type="reset" class="btn btn--small">Zrušiť filtre</button>
+    </form>
+    <p class="filter-result" id="car-count" aria-live="polite"></p>
+
     <section class="table-wrapper" aria-label="Zoznam ponúk">
         <table class="data-table">
             <thead>
@@ -39,7 +76,14 @@
             </thead>
             <tbody>
             <?php foreach ($cars as $car) { ?>
-                <tr<?= $car->isValid() ? '' : ' class="is-invalid"' ?>>
+                <tr<?= $car->isValid() ? '' : ' class="is-invalid"' ?>
+                    data-name="<?= e($car->getName()) ?>"
+                    data-fuel="<?= e($car->getFuel()) ?>"
+                    data-price="<?= e($car->getPrice()) ?>"
+                    data-year="<?= e($car->getYear()) ?>"
+                    data-mileage="<?= e($car->getMileage()) ?>"
+                    data-created="<?= e($car->getCreatedAt()) ?>"
+                    data-valid="<?= $car->isValid() ? '1' : '0' ?>">
                     <th scope="row" class="data-table__title">
                         <?= e($car->getName()) ?>
                         <?php if (!$car->isValid()) { ?>
@@ -83,4 +127,5 @@
             </tbody>
         </table>
     </section>
+    <p class="empty-state" id="car-empty" hidden>Filtrom nevyhovuje žiadna ponuka.</p>
 <?php } ?>

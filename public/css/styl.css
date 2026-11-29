@@ -50,6 +50,11 @@ a {
     color: var(--c-primary);
 }
 
+/* Atribút hidden musí skryť prvok aj vtedy, keď mu iné pravidlo nastavuje display */
+[hidden] {
+    display: none !important;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -685,6 +690,48 @@ a {
     text-decoration: line-through;
 }
 
+/* Panel filtrov nad zoznamom ponúk (ovláda JavaScript) */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+}
+
+.filter-bar__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.filter-bar__field input,
+.filter-bar__field select {
+    min-width: 150px;
+    padding: 7px 10px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    font: inherit;
+    font-weight: 400;
+}
+
+.filter-bar .switch {
+    padding-bottom: 6px;
+}
+
+.filter-result {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+}
+
 /* --------------------------------------------------------------------------
    Formulár a hlásenia
    -------------------------------------------------------------------------- */
@@ -1122,6 +1169,16 @@ a {
 
     .data-table tbody tr {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-bar__field {
+        flex: 1 1 140px;
+    }
+
+    .filter-bar__field input,
+    .filter-bar__field select {
+        min-width: 0;
+        width: 100%;
     }
 
     .chat__item {
