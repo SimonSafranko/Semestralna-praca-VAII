@@ -9,6 +9,7 @@ use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use App\Models\Favourite;
 
 /**
  * Class CarController
@@ -55,8 +56,16 @@ class CarController extends BaseController
      */
     public function index(Request $request): Response
     {
+        $favouriteIds = [];
+        if ($this->user->isLoggedIn()) {
+            foreach (Favourite::getAll('`userId` = ?', [$this->user->getId()]) as $favourite) {
+                $favouriteIds[] = $favourite->getCarId();
+            }
+        }
+
         return $this->html([
             'cars' => Car::getAll(null, [], '`createdAt` DESC'),
+            'favouriteIds' => $favouriteIds,
         ]);
     }
 

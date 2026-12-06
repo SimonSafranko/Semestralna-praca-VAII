@@ -5,6 +5,7 @@
 /** @var \App\Models\Car[] $cars */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var int[] $favouriteIds */
 
 ?>
 <nav class="breadcrumb" aria-label="Navigačná cesta">
@@ -52,7 +53,7 @@
             </select>
         </div>
         <label class="switch">
-            <input type="checkbox" name="onlyValid">
+            <input type="checkbox" name="onlyValid" checked="checked">
             Len platné
         </label>
         <button type="reset" class="btn btn--small">Zrušiť filtre</button>
@@ -116,6 +117,17 @@
                                 <button type="submit" class="btn btn--small btn--danger">Zmazať</button>
                             </form>
                         <?php } elseif ($car->isValid()) { ?>
+                            <?php if (in_array($car->getId(), $favouriteIds, true)) { ?>
+                                <form method="post" action="<?= $link->url('favourite.removeFavouriteCar') ?>">
+                                    <input type="hidden" name="carId" value="<?= $car->getId() ?>">
+                                    <button type="submit" class="btn btn--small" title="Odobrať z obľúbených">♥</button>
+                                </form>
+                            <?php } else { ?>
+                                <form method="post" action="<?= $link->url('favourite.addFavouriteCar') ?>">
+                                    <input type="hidden" name="carId" value="<?= $car->getId() ?>">
+                                    <button type="submit" class="btn btn--small" title="Pridať do obľúbených">♡</button>
+                                </form>
+                            <?php } ?>
                             <a class="btn btn--small"
                                href="<?= $link->url('message.conversation', ['carId' => $car->getId()]) ?>">
                                 ✉ Napísať predajcovi

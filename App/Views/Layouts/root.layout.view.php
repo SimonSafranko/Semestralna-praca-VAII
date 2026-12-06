@@ -50,6 +50,10 @@ $current = $link->url([]);
                 </li>
                 <?php if ($user->isLoggedIn()) { ?>
                     <li>
+                        <a href="<?= $link->url('favourite.index') ?>"
+                            <?= $current === $link->url('favourite.index') ? 'aria-current="page"' : '' ?>>Obľúbené</a>
+                    </li>
+                    <li>
                         <a href="<?= $link->url('message.index') ?>"
                             <?= $current === $link->url('message.index') ? 'aria-current="page"' : '' ?>>Správy</a>
                     </li>

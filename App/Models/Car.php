@@ -236,4 +236,13 @@ class Car extends Model
     {
         $this->updatedBy = $updatedBy;
     }
+
+    public static function getFavouriteCarsByUserId(int $userId): array
+    {
+        $cars = [];
+        foreach (Favourite::getAll('`userId` = ?', [$userId]) as $favourite) {
+            $cars[] = Car::getOne($favourite->getCarId());
+        }
+        return $cars;
+    }
 }
