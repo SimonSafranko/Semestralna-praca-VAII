@@ -237,21 +237,42 @@ Stránky
 - Ponuky áut (zoznam, pridanie, úprava, zmazanie): http://localhost/?c=car (`CarController`)
 - Porovnanie automobilov: http://localhost/?c=car&a=compare (`CarController::compare`)
 - Správy predajcom (zoznam, nová správa, úprava, zmazanie): http://localhost/?c=message (`MessageController`)
-- Prihlásenie a registrácia: http://localhost/?c=auth&a=login, http://localhost/?c=auth&a=register (`AuthController`)
+- Obľúbené autá (pridanie a odobratie tlačidlom ♡ / ♥ v zozname áut): http://localhost/?c=favourite (`FavouriteController`)
+- Prihlásenie, registrácia a odhlásenie: http://localhost/?c=auth&a=login, http://localhost/?c=auth&a=register (`AuthController`)
 
 Testovacie účty
 
-Všetky ukážkové účty majú heslo `heslo123`:
+Všetky účty sú len testovacie a majú rovnaké heslo `heslo123`:
 
-- `admin` – administrátor (môže upravovať a mazať všetky ponuky a správy)
-- `peter`, `jana`, `autocentrum` – bežní používatelia (predajcovia ukážkových áut)
+| Login | Heslo | Rola | Čo môže |
+|---|---|---|---|
+| `admin` | `heslo123` | administrátor (`admin`) | všetko ako bežný používateľ, navyše upravovať a mazať ponuky všetkých predajcov a vstúpiť do Administrácie |
+| `peter` | `heslo123` | používateľ (`user`) | pridávať, upravovať a mazať vlastné ponuky, písať správy, spravovať obľúbené autá |
+| `jana` | `heslo123` | používateľ (`user`) | rovnako ako `peter` |
+| `autocentrum` | `heslo123` | používateľ (`user`) | rovnako ako `peter` |
+
+Nový účet je možné vytvoriť aj cez Registráciu (dostane rolu `user`).
+
+Autentifikácia a autorizácia
+
+- Prihlasovanie overuje login a heslo voči tabuľke `users` (`App\Auth\DbAuthenticator`). Heslá sú uložené len ako hash
+  (`password_hash`, overenie cez `password_verify`).
+- Oprávnenia kontroluje na strane servera metóda `authorize()` v každom kontroléri, preto platia aj pri priamom
+  zadaní URL adresy:
+  - neprihlásený používateľ vidí úvodnú stránku, zoznam a porovnanie áut; pri inej stránke je presmerovaný na prihlásenie,
+  - ponuku auta môže upraviť a zmazať len jej predajca alebo administrátor,
+  - konverzáciu vidia len jej dvaja účastníci, upraviť a zmazať správu môže len jej odosielateľ,
+  - obľúbené autá má každý používateľ len svoje,
+  - Administrácia je dostupná len pre rolu `admin`.
+- Pri nedostatočnom oprávnení aplikácia vráti chybovú stránku (403), pri neexistujúcom zázname 404.
 
 Databáza
 
-SQL skripty v `docker/sql` sa spustia pri prvom štarte (prázdna databáza) v poradí podľa názvu:
-`01_users.sql`, `02_cars.sql` (cudzí kľúč `userId` → `users`) a `03_messages.sql`
-(cudzie kľúče `carId` → `cars`, `senderId` a `recipientId` → `users`).
-Ak sa skripty zmenia, databázu treba vytvoriť nanovo: v priečinku `docker` spustiť `docker compose down -v`
-a potom `docker compose up -d` (zmaže všetky dáta v databáze projektu).
+Dump databázy je v súbore `docker/sql/carsellandcompare.sql` (tabuľky `users`, `cars`, `messages`, `favourites`
+vrátane cudzích kľúčov, ukážkových dát a testovacích účtov). Docker ho automaticky naimportuje pri prvom štarte,
+keď je databáza prázdna.
+
+Vzťahy: `users` 1:N `cars` (predajca), `cars` 1:N `messages`, `users` 1:N `messages` (odosielateľ a príjemca),
+`users` M:N `cars` cez tabuľku `favourites` (obľúbené autá).
 
 Pôvodná statická HTML/CSS verzia (úloha 4) je v priečinku `html`.
