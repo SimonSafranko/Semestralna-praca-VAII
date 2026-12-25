@@ -45,10 +45,11 @@ $current = $link->url([]);
                 <li>
                     <a href="<?= $link->url('car.compare') ?>"
                         <?= $current === $link->url('car.compare') ? 'aria-current="page"' : '' ?>>
-                        Porovnanie <span class="badge">3</span>
+                        Porovnanie <span class="badge"><?= count($_SESSION['compare'] ?? []) ?></span>
                     </a>
                 </li>
-                <?php if ($user->isLoggedIn()) { ?>
+                <?php
+                if ($user->isLoggedIn()) { ?>
                     <li>
                         <a href="<?= $link->url('favourite.index') ?>"
                             <?= $current === $link->url('favourite.index') ? 'aria-current="page"' : '' ?>>Obľúbené</a>
@@ -57,35 +58,42 @@ $current = $link->url([]);
                         <a href="<?= $link->url('message.index') ?>"
                             <?= $current === $link->url('message.index') ? 'aria-current="page"' : '' ?>>Správy</a>
                     </li>
-                    <?php if ($user->isAdmin()) { ?>
+                    <?php
+                    if ($user->isAdmin()) { ?>
                         <li>
                             <a href="<?= $link->url('admin.index') ?>"
                                 <?= $current === $link->url('admin.index') ? 'aria-current="page"' : '' ?>>
                                 Administrácia
                             </a>
                         </li>
-                    <?php } ?>
+                        <?php
+                    } ?>
                     <li class="nav-mobile-only"><a href="<?= $link->url('auth.logout') ?>">Odhlásiť</a></li>
-                <?php } else { ?>
+                    <?php
+                } else { ?>
                     <li>
                         <a href="<?= $link->url('auth.register') ?>"
                             <?= $current === $link->url('auth.register') ? 'aria-current="page"' : '' ?>>Registrácia</a>
                     </li>
                     <li class="nav-mobile-only"><a href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť</a></li>
-                <?php } ?>
+                    <?php
+                } ?>
             </ul>
         </nav>
 
         <div class="user-menu">
-            <?php if ($user->isLoggedIn()) { ?>
+            <?php
+            if ($user->isLoggedIn()) { ?>
                 <span class="user-menu__avatar" aria-hidden="true">
                     <?= e(mb_strtoupper(mb_substr($user->getName(), 0, 1))) ?>
                 </span>
                 <span class="user-menu__name"><?= e($user->getName()) ?></span>
                 <a class="btn btn--small" href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
-            <?php } else { ?>
+                <?php
+            } else { ?>
                 <a class="btn btn--small btn--primary" href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť</a>
-            <?php } ?>
+                <?php
+            } ?>
         </div>
     </div>
 </header>

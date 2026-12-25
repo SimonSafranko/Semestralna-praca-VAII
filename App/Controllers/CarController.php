@@ -25,7 +25,7 @@ class CarController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        if ($action === 'index' || $action === 'compare') {
+        if ($action === 'index' || $action === 'compare' || $action === 'addToCompare' || $action === 'removeFromCompare' || $action === 'clearCompare') {
             return true;
         }
         if (!$this->user->isLoggedIn()) {
@@ -143,28 +143,38 @@ class CarController extends BaseController
      */
     public function compare(Request $request): Response
     {
-        $cars = [
-            [
-                'name' => 'Škoda Octavia Combi', 'short' => 'Octavia', 'favorite' => false,
-                'price' => 18900, 'year' => 2020, 'mileage' => 98000, 'fuel' => 'Diesel',
-                'transmission' => 'Automatická (DSG)', 'power' => 110, 'engine' => 1968,
-                'body' => 'Kombi', 'seller' => 'Peter K. · Žilina',
-            ],
-            [
-                'name' => 'VW Golf VIII', 'short' => 'Golf', 'favorite' => true,
-                'price' => 21500, 'year' => 2022, 'mileage' => 41000, 'fuel' => 'Benzín',
-                'transmission' => 'Manuálna', 'power' => 96, 'engine' => 1498,
-                'body' => 'Hatchback', 'seller' => 'AutoCentrum s.r.o. · Martin',
-            ],
-            [
-                'name' => 'Hyundai i30 Wagon', 'short' => 'i30', 'favorite' => false,
-                'price' => 16700, 'year' => 2019, 'mileage' => 76500, 'fuel' => 'Benzín',
-                'transmission' => 'Manuálna', 'power' => 88, 'engine' => 1482,
-                'body' => 'Kombi', 'seller' => 'Jana M. · Trnava',
-            ],
-        ];
+        $cars = [];
+        $ids = $this->app->getSession()->get('compare', []);
+        foreach ($ids as $id) {
+            $car = Car::getOne($id);
+            if ($car === null) {
+                continue;
+            }
+            $isFavourite = false;
+            $carId = $car->getId();
+            if ($this->user->isLoggedIn()) {
+                $userId = $this->user->getId();
+                if (Favourite::getCount('`userId` = ? AND `carId` = ?', [$userId, $carId]) > 0) {
+                    $isFavourite = true;
+                }
+            }
+            $cars[] = [
+                'id' => $car->getId(),
+                'name' => $car->getName(),
+                'short' => $car->getModel(),
+                'price' => $car->getPrice(),
+                'year' => $car->getYear(),
+                'mileage' => $car->getMileage(),
+                'fuel' => $car->getFuel(),
+                'transmission' => $car->getTransmission(),
+                'power' => $car->getPower(),
+                'engine' => $car->getEngine(),
+                'body' => $car->getBodyType(),
+                'seller' => $car->getSeller()->getName(),
+                'favorite' => $isFavourite
+            ];
+        }
 
-        // Porovnávané parametre. 'best' určuje, či je lepšia najnižšia (min) alebo najvyššia (max) hodnota.
         $params = [
             ['key' => 'price', 'label' => 'Cena', 'unit' => '€', 'best' => 'min'],
             ['key' => 'year', 'label' => 'Rok výroby', 'unit' => '', 'best' => 'max'],
@@ -179,15 +189,17 @@ class CarController extends BaseController
 
         // Pre každý číselný parameter nájdeme najlepšiu hodnotu spomedzi áut
         $best = [];
-        foreach ($params as $param) {
-            if ($param['best'] === null) {
-                continue;
+        if (count($cars) > 0) {
+            foreach ($params as $param) {
+                if ($param['best'] === null) {
+                    continue;
+                }
+                $values = [];
+                foreach ($cars as $car) {
+                    $values[] = $car[$param['key']];
+                }
+                $best[$param['key']] = $param['best'] === 'min' ? min($values) : max($values);
             }
-            $values = [];
-            foreach ($cars as $car) {
-                $values[] = $car[$param['key']];
-            }
-            $best[$param['key']] = $param['best'] === 'min' ? min($values) : max($values);
         }
 
         return $this->html([
@@ -292,4 +304,73 @@ class CarController extends BaseController
         $number = filter_var(trim((string)$value), FILTER_VALIDATE_INT);
         return $number === false ? null : $number;
     }
+
+    public function addToCompare(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+        $carId = (int)$request->post('carId');
+        $this->getCarOr404($carId);
+
+        $session = $this->app->getSession();
+        $ids = $session->get('compare', []);
+
+        if (!in_array($carId, $ids, true) && count($ids) < 4) {
+            $ids[] = $carId;
+            $session->set('compare', $ids);
+        }
+
+        return $this->redirect($this->url('car.index'));
+    }
+
+    public function removeFromCompare(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+        $carId = (int)$request->post('carId');
+
+        $session = $this->app->getSession();
+        $ids = $session->get('compare', []);
+
+        if (in_array($carId, $ids, true)) {
+            unset($ids[array_search($carId, $ids, true)]);
+            $session->set('compare', $ids);
+        }
+
+        return $this->redirect($this->url('car.compare'));
+    }
+
+    public function clearCompare(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $session = $this->app->getSession();
+
+        $session->remove('compare');
+
+        return $this->redirect($this->url('car.compare'));
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

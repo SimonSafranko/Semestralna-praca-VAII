@@ -103,35 +103,35 @@
                     <td data-label="Predajca"><?= e($car->getSeller()->getName()) ?></td>
                     <td class="data-table__actions">
                         <?php
-                        // Upraviť a zmazať môže predajca ponuky alebo administrátor
                         $canManage = $user->isLoggedIn()
                             && ($car->getUserId() === $user->getId() || $user->isAdmin());
                         ?>
                         <?php if ($canManage) { ?>
-                            <a class="btn btn--small" href="<?= $link->url('car.edit', ['id' => $car->getId()]) ?>">
-                                Upraviť
-                            </a>
+                            <a class="btn btn--small" title="Upraviť"
+                               href="<?= $link->url('car.edit', ['id' => $car->getId()]) ?>">✏️</a>
                             <form method="post" action="<?= $link->url('car.delete') ?>"
                                   data-confirm="Naozaj chcete zmazať ponuku <?= e($car->getName()) ?>?">
                                 <input type="hidden" name="id" value="<?= e($car->getId()) ?>">
-                                <button type="submit" class="btn btn--small btn--danger">Zmazať</button>
+                                <button type="submit" class="btn btn--small btn--danger" title="Zmazať">🗑</button>
                             </form>
                         <?php } elseif ($car->isValid()) { ?>
-                            <?php if (in_array($car->getId(), $favouriteIds, true)) { ?>
+                            <?php if (in_array($car->getId(), $favouriteIds, true) && $user->isLoggedIn() )   { ?>
                                 <form method="post" action="<?= $link->url('favourite.removeFavouriteCar') ?>">
                                     <input type="hidden" name="carId" value="<?= $car->getId() ?>">
                                     <button type="submit" class="btn btn--small" title="Odobrať z obľúbených">♥</button>
                                 </form>
-                            <?php } else { ?>
+                            <?php } elseif ($user->isLoggedIn()) { ?>
                                 <form method="post" action="<?= $link->url('favourite.addFavouriteCar') ?>">
                                     <input type="hidden" name="carId" value="<?= $car->getId() ?>">
                                     <button type="submit" class="btn btn--small" title="Pridať do obľúbených">♡</button>
                                 </form>
                             <?php } ?>
-                            <a class="btn btn--small"
-                               href="<?= $link->url('message.conversation', ['carId' => $car->getId()]) ?>">
-                                ✉ Napísať predajcovi
-                            </a>
+                            <a class="btn btn--small" title="Napísať predajcovi"
+                               href="<?= $link->url('message.conversation', ['carId' => $car->getId()]) ?>">✉</a>
+                            <form method="post" action="<?= $link->url('car.addToCompare') ?>">
+                                <input type="hidden" name="carId" value="<?= e($car->getId()) ?>">
+                                <button type="submit" class="btn btn--small" title="Pridať do porovnania">⚖️</button>
+                            </form>
                         <?php } ?>
                     </td>
                 </tr>

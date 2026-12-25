@@ -15,6 +15,7 @@ class FavouriteController extends BaseController
     {
         return $this->user->isLoggedIn();
     }
+
     public function index(Request $request): Response
     {
         return $this->html(['favouriteCars' => Car::getFavouriteCarsByUserId($this->user->getId())]);
@@ -39,6 +40,10 @@ class FavouriteController extends BaseController
             $favourite->save();
         }
 
+        if ($request->post('from') === 'compare') {
+            return $this->redirect($this->url('car.compare'));
+        }
+
         return $this->redirect($this->url('car.index'));
     }
 
@@ -56,10 +61,14 @@ class FavouriteController extends BaseController
             $favourite->delete();
         }
 
-        // Vrátime používateľa tam, odkiaľ klikol: na stránku obľúbených alebo na zoznam áut
+        // Vrátime používateľa tam, odkiaľ klikol: na stránku obľúbených, na zoznam áut alebo do porovnávača
         if ($request->post('from') === 'favourite') {
             return $this->redirect($this->url('favourite.index'));
         }
+        if ($request->post('from') === 'compare') {
+            return $this->redirect($this->url('car.compare'));
+        }
+
         return $this->redirect($this->url('car.index'));
     }
 }
