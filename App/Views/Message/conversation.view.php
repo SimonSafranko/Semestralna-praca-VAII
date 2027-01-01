@@ -30,20 +30,28 @@ $other = $user->getId() === $seller->getId() ? $buyer : $seller;
             <p class="conversation__meta">
                 <?= \App\Helpers\Format::number($car->getPrice()) ?> € ·
                 predajca <?= e($seller->getName()) ?> · záujemca <?= e($buyer->getName()) ?>
-                <?php if (!$car->isValid()) { ?>
+                <?php
+                if (!$car->isValid()) { ?>
                     <span class="status-badge">Neplatná ponuka</span>
-                <?php } ?>
+                    <?php
+                } ?>
             </p>
         </div>
         <a class="btn btn--small" href="<?= $link->url('message.index') ?>">← Všetky konverzácie</a>
     </header>
 
-    <ol class="chat" aria-label="Správy">
-        <?php if (count($messages) === 0) { ?>
+    <ol class="chat" aria-label="Správy"
+        data-url="<?= e($link->url('message.conversation', ['carId' => $car->getId(), 'buyerId' => $buyer->getId()])
+        ) ?>">
+        <?php
+        if (count($messages) === 0) { ?>
             <li class="chat__empty">Zatiaľ žiadne správy. Napíšte predajcovi prvú správu.</li>
-        <?php } ?>
-        <?php foreach ($messages as $message) { ?>
-            <?php $isMine = $message->getSenderId() === $user->getId(); ?>
+            <?php
+        } ?>
+        <?php
+        foreach ($messages as $message) { ?>
+            <?php
+            $isMine = $message->getSenderId() === $user->getId(); ?>
             <li class="chat__item<?= $isMine ? ' chat__item--mine' : '' ?>">
                 <div class="chat__bubble">
                     <span class="chat__author"><?= $isMine ? 'Vy' : e($other->getName()) ?></span>
@@ -53,7 +61,8 @@ $other = $user->getId() === $seller->getId() ? $buyer : $seller;
                         <?= $message->getUpdatedAt() !== null ? '· upravené' : '' ?>
                     </span>
                 </div>
-                <?php if ($isMine) { ?>
+                <?php
+                if ($isMine) { ?>
                     <div class="chat__actions">
                         <a href="<?= $link->url('message.edit', ['id' => $message->getId()]) ?>">Upraviť</a>
                         <form method="post" action="<?= $link->url('message.delete') ?>"
@@ -62,20 +71,27 @@ $other = $user->getId() === $seller->getId() ? $buyer : $seller;
                             <button type="submit" class="link-button">Zmazať</button>
                         </form>
                     </div>
-                <?php } ?>
+                    <?php
+                } ?>
             </li>
-        <?php } ?>
+            <?php
+        } ?>
     </ol>
 
-    <?php if (count($errors) > 0) { ?>
+    <?php
+    if (count($errors) > 0) { ?>
         <div class="alert alert--error" role="alert">
-            <?php foreach ($errors as $error) { ?>
+            <?php
+            foreach ($errors as $error) { ?>
                 <div><?= e($error) ?></div>
-            <?php } ?>
+                <?php
+            } ?>
         </div>
-    <?php } ?>
+        <?php
+    } ?>
 
-    <?php if ($canWrite) { ?>
+    <?php
+    if ($canWrite) { ?>
         <form class="chat-form" method="post" action="<?= $link->url('message.save') ?>">
             <input type="hidden" name="carId" value="<?= e($car->getId()) ?>">
             <input type="hidden" name="buyerId" value="<?= e($buyer->getId()) ?>">
@@ -85,7 +101,9 @@ $other = $user->getId() === $seller->getId() ? $buyer : $seller;
             ><?= e($draft->getText()) ?></textarea>
             <button type="submit" class="btn btn--primary">Odoslať</button>
         </form>
-    <?php } else { ?>
+        <?php
+    } else { ?>
         <p class="empty-state">Do tejto konverzácie momentálne nie je možné písať (ponuka už nie je platná).</p>
-    <?php } ?>
+        <?php
+    } ?>
 </div>

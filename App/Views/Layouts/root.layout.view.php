@@ -107,12 +107,6 @@ $current = $link->url([]);
 <footer class="site-footer">
     <div class="container site-footer__inner">
         <span>© <?= date('Y') ?> <?= App\Configuration::APP_NAME ?></span>
-        <nav aria-label="Odkazy v pätičke">
-            <ul>
-                <li><a href="#">O projekte</a></li>
-                <li><a href="#">Kontakt</a></li>
-            </ul>
-        </nav>
         <span class="site-footer__author">Šimon Šafranko · VAII</span>
     </div>
 </footer>

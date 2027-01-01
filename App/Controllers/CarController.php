@@ -338,7 +338,6 @@ class CarController extends BaseController
             unset($ids[array_search($carId, $ids, true)]);
             $session->set('compare', $ids);
         }
-
         return $this->redirect($this->url('car.compare'));
     }
 

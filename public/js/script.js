@@ -139,4 +139,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if (form && table) {
         new CarListFilter(form, table);
     }
+    if (document.querySelector('.chat')) {
+        setInterval(refreshChat, 5000);
+    }
 });
+
+/** Stiahne konverzáciu zo servera a vymení zoznam správ. */
+async function refreshChat() {
+    const chat = document.querySelector('.chat');
+    if (!chat) {
+        return;
+    }
+    const response = await fetch(chat.dataset.url);
+
+    if (!response.ok) {
+        return;
+    }
+
+    const html = await response.text();
+
+    const newPage = new DOMParser().parseFromString(html, 'text/html');
+
+    const newChat = newPage.querySelector('.chat');
+
+    if (newChat) {
+        chat.innerHTML = newChat.innerHTML;
+    }
+}
